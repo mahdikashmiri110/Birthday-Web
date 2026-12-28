@@ -209,7 +209,7 @@
   }
 
   const clickLines = [
-    `Psst… Taha is officially 19. Legend status.`,
+    `Psst… ${NAME} is officially ${C.age || "a year older"}. Legend status.`,
     `I'm made of popcorn and pure joy.`,
     `Best brother award goes to… ${NAME}!`,
     `Click the balloons up top. Trust me.`,

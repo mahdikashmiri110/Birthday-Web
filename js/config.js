@@ -12,9 +12,9 @@ window.BIRTHDAY = {
   // Your name, as it should appear on the letter and the opening card
   from: "Your sibling",
 
-  // Born 28 December 2007, so he turns 19 on 28 December 2026.
+  // His age on this birthday.
   // Sets the number of candles (capped at 12 for looks).
-  age: 19,
+  age: 20,
 
   // Birthday date shown on the "Now showing" line. Leave null for today.
   // Format: "2026-12-28"
