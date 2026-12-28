@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday</title>
+  <meta name="description" content="A birthday premiere, made for my brother." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-locked">
+
+  <!-- Film grain + vignette overlays -->
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- ===== INTRO: projector countdown ===== -->
+  <section class="intro" id="intro" aria-label="Opening">
+    <div class="intro__ready">
+      <p class="intro__kicker">Tonight's screening is for one person only.</p>
+      <button class="btn btn--gold" id="startBtn" type="button">
+        <span class="btn__dot" aria-hidden="true"></span>
+        Start the show
+      </button>
+      <p class="intro__hint">Sound on, if you can.</p>
+    </div>
+    <div class="leader" id="leader" aria-hidden="true">
+      <div class="leader__sweep"></div>
+      <div class="leader__cross"></div>
+      <div class="leader__ring leader__ring--outer"></div>
+      <div class="leader__ring leader__ring--inner"></div>
+      <span class="leader__num" id="leaderNum">3</span>
+    </div>
+  </section>
+
+  <!-- ===== Sound toggle ===== -->
+  <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Play birthday music">
+    <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound__label">Music</span>
+  </button>
+
+  <main id="main">
+
+    <!-- ===== HERO / PREMIERE ===== -->
+    <section class="hero" id="hero" data-song="0">
+      <div class="hero__spot" aria-hidden="true"></div>
+      <div class="hero__inner">
+        <p class="hero__presents" data-hero-fade><span data-from>Your sibling</span> presents</p>
+        <h1 class="hero__title" aria-label="Happy Birthday">
+          <span class="hero__line"><span class="hero__word" data-split>Happy</span></span>
+          <span class="hero__line hero__line--indent"><span class="hero__word hero__word--italic" data-split>Birthday</span></span>
+        </h1>
+        <p class="hero__name" data-hero-fade><span data-fullname>Brother</span></p>
+
+        <figure class="portrait" id="portrait">
+          <div class="portrait__frame">
+            <div class="portrait__reveal">
+              <img class="portrait__img" id="portraitImg" alt="Portrait of the birthday star" />
+              <div class="portrait__fallback" id="portraitFallback" aria-hidden="true" hidden><span data-initial>B</span></div>
+            </div>
+            <div class="portrait__glare" aria-hidden="true"></div>
+          </div>
+          <figcaption class="portrait__cap" data-hero-fade>In the leading role, as always.</figcaption>
+        </figure>
+
+        <p class="hero__release" data-hero-fade>Now showing <time data-date></time></p>
+      </div>
+      <a class="scroll-cue" href="#credits" data-hero-fade>
+        <span>Scroll for the credits</span>
+        <span class="scroll-cue__line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ===== MARQUEE ===== -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee"></div>
+    </div>
+
+    <!-- ===== CREDITS ROLL ===== -->
+    <section class="credits" id="credits" aria-label="Credits" data-song="0">
+      <div class="credits__stage">
+        <div class="credits__roll" id="creditsRoll">
+          <p class="credits__opening">A lifetime production</p>
+          <h2 class="credits__title">Starring <span data-fullname>Brother</span></h2>
+          <dl class="credits__list" id="creditsList"></dl>
+          <p class="credits__closing">No stunt double was used.<br/>Nobody else could play this part.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LETTER ===== -->
+    <section class="letter" id="letter" aria-label="A letter" data-song="1">
+      <div class="letter__inner">
+        <p class="letter__to">Dear <span data-name>Brother</span>,</p>
+        <p class="letter__body" id="letterBody"></p>
+        <p class="letter__sign">Always in your corner,<br/><span class="letter__from" data-from>Your sibling</span></p>
+      </div>
+    </section>
+
+    <!-- ===== CAKE ===== -->
+    <section class="wish" id="wish" aria-label="Make a wish" data-song="2">
+      <div class="wish__copy">
+        <h2 class="wish__title">Make a wish</h2>
+        <p class="wish__text" id="wishText">Close your eyes, then blow out the candles. Click them, or let the microphone hear you blow.</p>
+        <div class="wish__actions">
+          <button class="btn btn--gold" id="blowBtn" type="button">Blow out the candles</button>
+          <button class="btn btn--ghost" id="micBtn" type="button">Use the microphone</button>
+        </div>
+      </div>
+
+      <div class="cake" id="cake">
+        <div class="cake__candles" id="candles"></div>
+        <div class="cake__tier cake__tier--top"><span class="cake__drip"></span></div>
+        <div class="cake__tier cake__tier--bottom"><span class="cake__drip"></span><span class="cake__name" data-name>Brother</span></div>
+        <div class="cake__plate"></div>
+      </div>
+    </section>
+
+    <!-- ===== FINALE ===== -->
+    <section class="finale" id="finale" aria-label="Finale" data-song="2">
+      <div class="finale__inner">
+        <p class="finale__pre">The end?</p>
+        <h2 class="finale__title">Not even close.</h2>
+        <p class="finale__line">Here's to the next chapter, <span data-name>Brother</span>. It's going to be your best one yet.</p>
+        <div class="finale__actions">
+          <button class="btn btn--gold" id="fireBtn" type="button">Light up the sky</button>
+          <button class="btn btn--ghost" id="replayBtn" type="button">Watch again</button>
+        </div>
+      </div>
+      <footer class="footer">Made with love, one frame at a time.</footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
