@@ -96,6 +96,9 @@ window.BirthdayMusic = (() => {
       env(g, t, 0.003, 0.95 * v, 0.42);
       o.connect(g).connect(T.gain);
       o.start(t); o.stop(t + 0.5);
+      if (T === tracks[current]) {
+        setTimeout(() => dispatchEvent(new Event("music:beat")), Math.max(0, (t - ctx.currentTime) * 1000));
+      }
       // sidechain pump
       T.duck.gain.cancelScheduledValues(t);
       T.duck.gain.setValueAtTime(0.25, t);

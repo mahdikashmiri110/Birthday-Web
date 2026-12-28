@@ -218,8 +218,17 @@
       if (parts.length || rockets.length) requestAnimationFrame(tick);
       else { running = false; cx.clearRect(0, 0, W, H); }
     }
-    return { show, confetti, burst };
+    function burstAt(clientX, clientY, n) { burst(clientX * dpr, clientY * dpr, n); }
+    function sparkle(clientX, clientY) {
+      for (let i = 0; i < 2; i++) {
+        parts.push({ x: clientX * dpr, y: clientY * dpr, vx: rnd(-.8, .8) * dpr, vy: rnd(-.8, .6) * dpr,
+          life: 1, decay: rnd(.03, .05), color: palette[(Math.random() * 3) | 0], size: rnd(.8, 1.8) * dpr, type: "spark" });
+      }
+      loop();
+    }
+    return { show, confetti, burst, burstAt, sparkle };
   })();
+  window.Sky = Sky;
 
   /* ---------------------------------------------------------
      Fallback: no GSAP (offline). Show everything statically.
@@ -307,6 +316,7 @@
     soundBtn.classList.add("is-visible");
     if (lenis) lenis.start();
     ScrollTrigger.refresh();
+    dispatchEvent(new Event("show:start"));
   }
 
   $("#startBtn").addEventListener("click", () => {
@@ -436,6 +446,7 @@
       if (celebrated) return;
       celebrated = true;
       stopMic();
+      dispatchEvent(new Event("wish:done"));
       Music.noise(0.7, 0.3, 900);
       $("#cake").classList.add("is-lit-off");
       wishText.textContent = C.afterWish || "Wish received.";
@@ -522,6 +533,7 @@
 
   $("#replayBtn").addEventListener("click", () => {
     setupCake.relight && setupCake.relight();
+    dispatchEvent(new Event("show:replay"));
     scrollToEl(0);
     if (!reduceMotion) {
       setTimeout(() => { resetHero(); playHero(); }, 1500);

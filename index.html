@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/fx.css" />
 </head>
 <body class="is-locked">
 
@@ -46,8 +47,9 @@
   <main id="main">
 
     <!-- ===== HERO / PREMIERE ===== -->
-    <section class="hero" id="hero" data-song="0">
+    <section class="hero" id="hero" data-song="0" data-scene="hero">
       <div class="hero__spot" aria-hidden="true"></div>
+      <div class="balloons" id="balloons" aria-hidden="true"></div>
       <div class="hero__inner">
         <p class="hero__presents" data-hero-fade><span data-from>Your sibling</span> presents</p>
         <h1 class="hero__title" aria-label="Happy Birthday">
@@ -57,6 +59,7 @@
         <p class="hero__name" data-hero-fade><span data-fullname>Brother</span></p>
 
         <figure class="portrait" id="portrait">
+          <div class="sunburst" aria-hidden="true"></div>
           <div class="portrait__frame">
             <div class="portrait__reveal">
               <img class="portrait__img" id="portraitImg" alt="Portrait of the birthday star" />
@@ -81,7 +84,7 @@
     </div>
 
     <!-- ===== CREDITS ROLL ===== -->
-    <section class="credits" id="credits" aria-label="Credits" data-song="0">
+    <section class="credits" id="credits" aria-label="Credits" data-song="0" data-scene="credits">
       <div class="credits__stage">
         <div class="credits__roll" id="creditsRoll">
           <p class="credits__opening">A lifetime production</p>
@@ -93,7 +96,8 @@
     </section>
 
     <!-- ===== LETTER ===== -->
-    <section class="letter" id="letter" aria-label="A letter" data-song="1">
+    <section class="letter" id="letter" aria-label="A letter" data-song="1" data-scene="letter">
+      <div class="floaters" data-floaters="star,spark,note,ring" aria-hidden="true"></div>
       <div class="letter__inner">
         <p class="letter__to">Dear <span data-name>Brother</span>,</p>
         <p class="letter__body" id="letterBody"></p>
@@ -102,7 +106,8 @@
     </section>
 
     <!-- ===== CAKE ===== -->
-    <section class="wish" id="wish" aria-label="Make a wish" data-song="2">
+    <section class="wish" id="wish" aria-label="Make a wish" data-song="2" data-scene="wish">
+      <div class="floaters" data-floaters="hat,star,gift,spark" aria-hidden="true"></div>
       <div class="wish__copy">
         <h2 class="wish__title">Make a wish</h2>
         <p class="wish__text" id="wishText">Close your eyes, then blow out the candles. Click them, or let the microphone hear you blow.</p>
@@ -121,11 +126,19 @@
     </section>
 
     <!-- ===== FINALE ===== -->
-    <section class="finale" id="finale" aria-label="Finale" data-song="2">
+    <section class="finale" id="finale" aria-label="Finale" data-song="2" data-scene="finale">
+      <div class="floaters" data-floaters="hat,reel,star,note,gift,ring" aria-hidden="true"></div>
       <div class="finale__inner">
         <p class="finale__pre">The end?</p>
         <h2 class="finale__title">Not even close.</h2>
         <p class="finale__line">Here's to the next chapter, <span data-name>Brother</span>. It's going to be your best one yet.</p>
+        <button class="gift" id="gift" type="button" aria-label="Open your gift">
+          <span class="gift__glow" aria-hidden="true"></span>
+          <span class="gift__age" aria-hidden="true"></span>
+          <span class="gift__box" aria-hidden="true"></span>
+          <span class="gift__lid" aria-hidden="true"><span class="gift__bow"></span></span>
+          <span class="gift__hint">Tap to open your gift</span>
+        </button>
         <div class="finale__actions">
           <button class="btn btn--gold" id="fireBtn" type="button">Light up the sky</button>
           <button class="btn btn--ghost" id="replayBtn" type="button">Watch again</button>
@@ -141,5 +154,6 @@
   <script src="js/config.js"></script>
   <script src="js/music.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

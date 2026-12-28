@@ -1,0 +1,157 @@
+/* =========================================================
+   FX layer: mascot, balloons, sunburst, floaters, gift
+   ========================================================= */
+
+/* ---------- hero: let balloons sit behind content but stay clickable ---------- */
+.hero__inner { position: relative; z-index: 1; pointer-events: none; }
+.hero__inner > * { pointer-events: auto; }
+
+.balloons { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.balloon {
+  position: absolute; bottom: 0; left: 0;
+  width: var(--w, 64px);
+  pointer-events: auto; cursor: pointer;
+  will-change: transform;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .35));
+}
+.balloon svg { display: block; width: 100%; height: auto; overflow: visible; }
+.balloon .string { transform-origin: 30px 80px; animation: string 2.4s ease-in-out infinite alternate; }
+@keyframes string { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
+
+/* ---------- sunburst behind the portrait ---------- */
+.portrait { position: relative; }
+.portrait__frame { z-index: 1; }
+.sunburst {
+  position: absolute; left: 50%; top: 45%;
+  width: 230%; aspect-ratio: 1;
+  margin: -115% 0 0 -115%;
+  z-index: 0; pointer-events: none;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(243, 215, 154, .2) 0deg 4deg, transparent 4deg 14deg);
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+          mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: spin 90s linear infinite;
+}
+.sunburst::after {
+  content: ""; position: absolute; inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 215, 154, .28), transparent 65%);
+}
+@keyframes spin { to { rotate: 360deg; } }
+
+/* ---------- floating decorative objects ---------- */
+.letter, .wish, .finale { position: relative; }
+.letter, .finale { overflow: hidden; }
+.letter__inner, .wish__copy, .cake, .finale__inner, .footer { position: relative; z-index: 1; }
+.floaters { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.floater { position: absolute; will-change: transform; }
+.floater svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- mascot ---------- */
+.buddy {
+  position: fixed; left: clamp(.5rem, 2vw, 1.5rem); bottom: clamp(.5rem, 2vw, 1.2rem);
+  z-index: 94;
+  display: flex; align-items: flex-end; gap: .4rem;
+  pointer-events: none;
+  visibility: hidden;
+}
+.buddy__btn {
+  pointer-events: auto;
+  width: clamp(84px, 9vw, 124px);
+  padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 24px;
+}
+.buddy__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.buddy__bubble {
+  position: relative;
+  margin: 0 0 calc(clamp(84px, 9vw, 124px) * .9);
+  max-width: min(240px, 52vw);
+  padding: .7rem 1rem;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--ivory); color: var(--night);
+  font-size: .92rem; font-weight: 500; line-height: 1.35;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .55);
+  transform-origin: 0 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.buddy__bubble::before {
+  content: ""; position: absolute; left: -7px; bottom: 6px;
+  border: 8px solid transparent; border-right-color: var(--ivory); border-left: 0;
+}
+.kernel {
+  position: fixed; z-index: 93; pointer-events: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffaf0, #f0d9a8 70%, #e2b659);
+  box-shadow: 4px -2px 0 -1px #fff4dc, -3px 3px 0 -2px #f3e1b8;
+}
+
+/* ---------- gift ---------- */
+.gift {
+  position: relative;
+  display: block;
+  width: 170px; height: 190px;
+  margin: 0 auto 2.6rem;
+  padding: 0; border: 0; background: none;
+  cursor: pointer;
+  color: inherit;
+}
+.gift__box {
+  position: absolute; left: 15px; bottom: 26px;
+  width: 140px; height: 104px;
+  border-radius: 6px 6px 12px 12px;
+  background:
+    linear-gradient(90deg, transparent 0 calc(50% - 12px), var(--gold) calc(50% - 12px) calc(50% + 12px), transparent calc(50% + 12px)),
+    linear-gradient(160deg, #7a2a3a, var(--velvet) 60%, #3d1420);
+  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .2), 0 24px 40px -14px rgba(0, 0, 0, .7);
+}
+.gift__lid {
+  position: absolute; left: 5px; bottom: 126px;
+  width: 160px; height: 34px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, transparent 0 calc(50% - 13px), var(--gold-soft) calc(50% - 13px) calc(50% + 13px), transparent calc(50% + 13px)),
+    linear-gradient(180deg, #8a3344, #5a1f2b);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .2);
+  z-index: 2;
+  will-change: transform;
+}
+.gift__bow { position: absolute; left: 50%; top: -26px; width: 0; height: 0; }
+.gift__bow::before, .gift__bow::after {
+  content: ""; position: absolute; top: 0;
+  width: 38px; height: 28px;
+  border: 7px solid var(--gold);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.gift__bow::before { right: 0; rotate: -18deg; }
+.gift__bow::after { left: 0; rotate: 18deg; }
+.gift__age {
+  position: absolute; left: 50%; bottom: 70px; translate: -50% 0;
+  z-index: 1;
+  font-family: var(--display); font-weight: 800; font-size: 5.5rem; line-height: 1;
+  color: var(--gold-soft);
+  text-shadow: 0 0 30px rgba(243, 215, 154, .6);
+  opacity: 0;
+}
+.gift__glow {
+  position: absolute; left: 50%; bottom: 110px; translate: -50% 50%;
+  width: 260px; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(243, 215, 154, .35) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 65%);
+          mask-image: radial-gradient(circle, #000 10%, transparent 65%);
+  opacity: 0; scale: .3;
+  pointer-events: none;
+}
+.gift__hint {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  font-size: var(--s-1); color: var(--smoke);
+}
+.gift.is-open { cursor: default; }
+
+/* ---------- motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sunburst, .balloon .string { animation: none; }
+}
+@media (max-width: 860px) {
+  .sunburst { width: 160%; }
+}
