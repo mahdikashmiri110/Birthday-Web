@@ -11,6 +11,32 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const hasGSAP = !!window.gsap;
+  const coarse = matchMedia("(hover: none), (pointer: coarse)").matches;
+  const small = () => innerWidth < 700;
+
+  /* ---------------------------------------------------------
+     0. iOS-style press feedback for every button
+        (iOS Safari does not apply :active without this)
+     --------------------------------------------------------- */
+  (() => {
+    const SEL = ".btn, .sound";
+    const release = el => el && el.classList.remove("is-pressed");
+    let current = null;
+    addEventListener("pointerdown", e => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (!el || el.disabled) return;
+      current = el;
+      el.classList.add("is-pressed");
+      if (e.pointerType === "touch" && navigator.vibrate) { try { navigator.vibrate(8); } catch {} }
+    }, { passive: true });
+    ["pointerup", "pointercancel", "blur"].forEach(t => addEventListener(t, () => { release(current); current = null; }, { passive: true }));
+    addEventListener("pointermove", e => {
+      if (!current) return;
+      const r = current.getBoundingClientRect(), pad = 24;
+      if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) release(current);
+    }, { passive: true });
+    document.addEventListener("touchstart", () => {}, { passive: true });
+  })();
 
   /* ---------------------------------------------------------
      1. Personalise the page from config
@@ -140,15 +166,26 @@
     const cv = $("#sky");
     const cx = cv.getContext("2d");
     let W, H, dpr, parts = [], rockets = [], running = false;
+    let lastW = 0, lastH = 0;
     const palette = ["#e2b659", "#f3d79a", "#f2e8d5", "#c9747a", "#8fb3ff", "#ffffff"];
-    function size() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+    // fewer particles and a lighter canvas on phones/tablets
+    const amount = n => Math.round(n * (coarse ? (small() ? .5 : .7) : 1));
+    function size(force) {
+      const w = innerWidth, h = innerHeight;
+      // mobile browsers resize the viewport as the address bar slides;
+      // ignore those small height changes so fireworks don't get wiped mid-flight
+      if (!force && w === lastW && Math.abs(h - lastH) < 160) return;
+      lastW = w; lastH = h;
+      dpr = Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1);
+      W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(h * dpr);
     }
-    size(); addEventListener("resize", size);
+    size(true);
+    addEventListener("resize", () => size());
+    addEventListener("orientationchange", () => setTimeout(() => size(true), 250));
     const rnd = (a, b) => a + Math.random() * (b - a);
 
     function burst(x, y, n = 90) {
+      n = amount(n);
       const col = palette[(Math.random() * palette.length) | 0];
       const col2 = palette[(Math.random() * palette.length) | 0];
       for (let i = 0; i < n; i++) {
@@ -166,9 +203,11 @@
     }
     function show(count = 6, spacing = 380) {
       if (reduceMotion) { confetti(60); return; }
+      if (coarse && small()) count = Math.min(count, 5);
       for (let i = 0; i < count; i++) setTimeout(() => rocket(), i * spacing);
     }
     function confetti(n = 160) {
+      n = amount(n);
       for (let i = 0; i < n; i++) {
         parts.push({ x: rnd(0, W), y: rnd(-H * .4, -10), vx: rnd(-1.5, 1.5) * dpr, vy: rnd(1.5, 4) * dpr,
           life: 1, decay: rnd(.002, .004), color: palette[(Math.random() * palette.length) | 0],
@@ -248,13 +287,16 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+  // don't re-layout every pinned section when the mobile address bar shows/hides
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  addEventListener("orientationchange", () => setTimeout(() => ScrollTrigger.refresh(), 350));
 
   /* ---------------------------------------------------------
      5. Smooth scroll (Lenis) wired into ScrollTrigger
      --------------------------------------------------------- */
   let lenis = null;
   if (window.Lenis && !reduceMotion) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false, touchMultiplier: 1 });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -359,6 +401,25 @@
       glare.style.setProperty("--gy", `${30 + py * 120}%`);
     });
     hero.addEventListener("pointerleave", () => gsap.to(frame, { rotationY: 0, rotationX: 0, duration: 1.2, ease: "elastic.out(1, .5)" }));
+  } else if (!reduceMotion) {
+    // Phones & tablets: no hover, so the spotlight drifts on its own,
+    // the portrait sways gently, and a tap tilts it toward the finger.
+    const sway = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: "sine.inOut", duration: 3.2 } })
+      .fromTo(frame, { rotationY: -7, rotationX: 3 }, { rotationY: 7, rotationX: -3 })
+      .fromTo(glare, { "--gx": "30%", "--gy": "20%" }, { "--gx": "70%", "--gy": "40%" }, 0);
+    gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: "sine.inOut" } })
+      .fromTo(spot, { "--x": "20%", "--y": "25%" }, { "--x": "80%", "--y": "55%", duration: 7 });
+    hero.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      const fr = frame.getBoundingClientRect();
+      const px = Math.max(-1, Math.min(1, (e.clientX - (fr.left + fr.width / 2)) / (fr.width)));
+      const py = Math.max(-1, Math.min(1, (e.clientY - (fr.top + fr.height / 2)) / (fr.height)));
+      sway.pause();
+      gsap.to(frame, { rotationY: px * 16, rotationX: -py * 12, duration: .5, ease: "power3.out", overwrite: "auto" });
+      gsap.to(frame, { rotationY: 0, rotationX: 0, duration: 1.4, delay: .5, ease: "elastic.out(1, .45)", onComplete: () => sway.restart() });
+    }, { passive: true });
+    // pause the sway when the hero is off-screen to save battery
+    ScrollTrigger.create({ trigger: hero, start: "top bottom", end: "bottom top", onToggle: self => self.isActive ? sway.play() : sway.pause() });
   }
 
   if (!reduceMotion) {
@@ -418,6 +479,7 @@
   setupCake();
 
   function setupCake() {
+    if (coarse) $("#wishText").textContent = "Close your eyes, then blow out the candles. Tap them, or let the microphone hear you blow.";
     const candles = $$(".candle");
     const wishText = $("#wishText");
     const blowBtn = $("#blowBtn");
@@ -458,7 +520,9 @@
       celebrated = false;
       candles.forEach(c => { c.classList.remove("is-out"); c.setAttribute("aria-label", "Blow out candle"); });
       $("#cake").classList.remove("is-lit-off");
-      wishText.textContent = "Close your eyes, then blow out the candles. Click them, or let the microphone hear you blow.";
+      wishText.textContent = coarse
+        ? "Close your eyes, then blow out the candles. Tap them, or let the microphone hear you blow."
+        : "Close your eyes, then blow out the candles. Click them, or let the microphone hear you blow.";
       wishText.classList.remove("is-done");
       blowBtn.disabled = false; micBtn.disabled = false;
     }
@@ -469,16 +533,22 @@
       candles.filter(c => !c.classList.contains("is-out")).forEach((c, i) => setTimeout(() => blow(c), i * 110));
     });
 
+    const micLabel = $(".btn__label", micBtn) || micBtn;
     async function startMic() {
+      // iOS only lets audio start inside the tap itself, so make the context first
+      let actx;
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume(); } catch { actx = null; }
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!actx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no mic");
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       } catch {
-        wishText.textContent = "The microphone is blocked. Allow it in the browser's address bar, or just click the candles.";
+        if (actx) actx.close();
+        wishText.textContent = "The microphone is blocked. Allow it in your browser settings, or just tap the candles.";
         return;
       }
-      micBtn.textContent = "Listening… blow now";
+      if (actx.state === "suspended") { try { await actx.resume(); } catch {} }
+      micLabel.textContent = "Listening… blow now";
       micBtn.disabled = true;
-      const actx = new (window.AudioContext || window.webkitAudioContext)();
       const src = actx.createMediaStreamSource(micStream);
       const an = actx.createAnalyser();
       an.fftSize = 512;
@@ -507,7 +577,7 @@
       if (micStream) micStream.getTracks().forEach(t => t.stop());
       micStream = null;
       if (stopMic.ctx) { stopMic.ctx.close(); stopMic.ctx = null; }
-      micBtn.textContent = "Use the microphone";
+      micLabel.textContent = "Use the microphone";
     }
     micBtn.addEventListener("click", startMic);
 

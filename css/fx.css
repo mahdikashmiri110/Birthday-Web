@@ -14,6 +14,7 @@
   will-change: transform;
   filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .35));
 }
+.balloon { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .balloon svg { display: block; width: 100%; height: auto; overflow: visible; }
 .balloon .string { transform-origin: 30px 80px; animation: string 2.4s ease-in-out infinite alternate; }
 @keyframes string { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
@@ -49,7 +50,10 @@
 
 /* ---------- mascot ---------- */
 .buddy {
-  position: fixed; left: clamp(.5rem, 2vw, 1.5rem); bottom: clamp(.5rem, 2vw, 1.2rem);
+  --bsize: clamp(84px, 9vw, 124px);
+  position: fixed;
+  left: max(clamp(.5rem, 2vw, 1.5rem), env(safe-area-inset-left));
+  bottom: max(clamp(.5rem, 2vw, 1.2rem), env(safe-area-inset-bottom));
   z-index: 94;
   display: flex; align-items: flex-end; gap: .4rem;
   pointer-events: none;
@@ -57,14 +61,15 @@
 }
 .buddy__btn {
   pointer-events: auto;
-  width: clamp(84px, 9vw, 124px);
+  width: var(--bsize);
   padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 24px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .buddy__svg { display: block; width: 100%; height: auto; overflow: visible; }
 .buddy__bubble {
   position: relative;
-  margin: 0 0 calc(clamp(84px, 9vw, 124px) * .9);
+  margin: 0 0 calc(var(--bsize) * .9);
   max-width: min(240px, 52vw);
   padding: .7rem 1rem;
   border-radius: 18px 18px 18px 4px;
@@ -88,6 +93,7 @@
 
 /* ---------- gift ---------- */
 .gift {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   position: relative;
   display: block;
   width: 170px; height: 190px;
@@ -154,4 +160,27 @@
 }
 @media (max-width: 860px) {
   .sunburst { width: 160%; }
+}
+
+/* candles: a finger-sized tap target around each thin candle */
+.candle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.candle::before {
+  content: ""; position: absolute;
+  left: -6px; right: -6px; top: -40px; bottom: -6px;
+}
+
+/* ---------- phones & tablets ---------- */
+@media (max-width: 860px) {
+  .buddy { --bsize: clamp(64px, 17vw, 92px); }
+  .buddy__bubble { font-size: .85rem; max-width: min(220px, 58vw); padding: .6rem .85rem; }
+  .gift { margin-bottom: 2rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .buddy { --bsize: 64px; }
+  .sunburst { width: 170%; }
+}
+/* touch GPUs: drop costly filters on the moving layers */
+@media (hover: none), (pointer: coarse) {
+  .balloon { filter: none; }
+  .buddy__bubble { box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .55); }
 }

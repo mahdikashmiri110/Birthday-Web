@@ -10,6 +10,8 @@
   const NAME = (C.name || "Brother").trim();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(pointer: fine)").matches;
+  const touch = !fine || matchMedia("(hover: none)").matches;
+  const phone = innerWidth < 700;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -121,12 +123,18 @@
     gsap.delayedCall(rnd(2, 5), blink);
   })();
 
-  // eyes follow the pointer
-  addEventListener("pointermove", e => {
+  // eyes follow the pointer (and every tap on phones/tablets)
+  function lookAt(x, y) {
     const r = btn.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * .6);
+    const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .6);
     const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);
-    gsap.to(pupils, { x: dx / d * 4 * k, y: dy / d * 4 * k, duration: .4, ease: "power2.out" });
+    gsap.to(pupils, { x: dx / d * 4 * k, y: dy / d * 4 * k, duration: .4, ease: "power2.out", overwrite: "auto" });
+  }
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") lookAt(e.clientX, e.clientY); }, { passive: true });
+  addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse") return;
+    lookAt(e.clientX, e.clientY);
+    gsap.to(pupils, { x: 0, y: 0, duration: .8, delay: 1.6, ease: "power2.inOut" });
   }, { passive: true });
 
   // mouth shapes: smile / "oh"
@@ -212,7 +220,7 @@
     `Psst… ${NAME} is officially ${C.age || "a year older"}. Legend status.`,
     `I'm made of popcorn and pure joy.`,
     `Best brother award goes to… ${NAME}!`,
-    `Click the balloons up top. Trust me.`,
+    `${touch ? "Tap" : "Click"} the balloons up top. Trust me.`,
     `This premiere is sold out. One seat. Yours.`,
     `Turn the music up!`
   ];
@@ -290,7 +298,7 @@
   }
   if (balloonsEl && !reduce) {
     const hero = $("#hero");
-    const count = innerWidth < 700 ? 5 : 9;
+    const count = phone ? 5 : touch ? 7 : 9;
     for (let i = 0; i < count; i++) {
       const b = document.createElement("div");
       b.className = "balloon";
@@ -336,7 +344,7 @@
   };
   $$("[data-floaters]").forEach(layer => {
     const kinds = (layer.dataset.floaters || "star,hat,note,spark").split(",");
-    const n = innerWidth < 700 ? 7 : 13;
+    const n = phone ? 6 : touch ? 9 : 13;
     for (let i = 0; i < n; i++) {
       const f = document.createElement("div");
       f.className = "floater";
@@ -358,8 +366,14 @@
   });
 
   /* =========================================================
-     5. Cursor sparkle trail
+     5. Cursor sparkle trail (mouse) / tap sparkles (touch)
      ========================================================= */
+  if (!reduce) {
+    addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" || !window.Sky) return;
+      for (let i = 0; i < 5; i++) Sky.sparkle(e.clientX, e.clientY);
+    }, { passive: true });
+  }
   if (fine && !reduce) {
     let last = 0;
     addEventListener("pointermove", e => {

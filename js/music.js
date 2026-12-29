@@ -18,7 +18,17 @@ window.BirthdayMusic = (() => {
   /* ---------- audio graph ---------- */
   function init() {
     if (ctx) return true;
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; }
+    // iOS 17+: play through the silent switch like a video would
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" }); }
+    catch { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; } }
+
+    // iOS/Android suspend or "interrupt" audio on lock screen, calls and app switching:
+    // wake it up again when the page comes back or on the next touch
+    const wake = () => { if (on && ctx && ctx.state !== "running") ctx.resume().catch(() => {}); };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+    addEventListener("pageshow", wake);
+    ["pointerdown", "touchend", "keydown"].forEach(t => addEventListener(t, wake, { passive: true }));
 
     out = ctx.createGain(); out.gain.value = 0.0001;
     comp = ctx.createDynamicsCompressor();

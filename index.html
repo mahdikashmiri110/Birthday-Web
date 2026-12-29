@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1730" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
   <title>Happy Birthday</title>
   <meta name="description" content="A birthday premiere, made for my brother." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
@@ -25,7 +31,8 @@
       <p class="intro__kicker">Tonight's screening is for one person only.</p>
       <button class="btn btn--gold" id="startBtn" type="button">
         <span class="btn__dot" aria-hidden="true"></span>
-        Start the show
+        <span class="btn__label">Start the show</span>
+        <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
       </button>
       <p class="intro__hint">Sound on, if you can.</p>
     </div>
@@ -40,7 +47,7 @@
 
   <!-- ===== Sound toggle ===== -->
   <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Play birthday music">
-    <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound__icon" aria-hidden="true"><span class="sound__bars"><i></i><i></i><i></i><i></i></span></span>
     <span class="sound__label">Music</span>
   </button>
 
@@ -112,8 +119,8 @@
         <h2 class="wish__title">Make a wish</h2>
         <p class="wish__text" id="wishText">Close your eyes, then blow out the candles. Click them, or let the microphone hear you blow.</p>
         <div class="wish__actions">
-          <button class="btn btn--gold" id="blowBtn" type="button">Blow out the candles</button>
-          <button class="btn btn--ghost" id="micBtn" type="button">Use the microphone</button>
+          <button class="btn btn--gold" id="blowBtn" type="button"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10.5a2.5 2.5 0 1 0-2.5-2.5M3 12h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="btn__label">Blow out the candles</span></button>
+          <button class="btn btn--ghost" id="micBtn" type="button"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="btn__label">Use the microphone</span></button>
         </div>
       </div>
 
@@ -140,8 +147,8 @@
           <span class="gift__hint">Tap to open your gift</span>
         </button>
         <div class="finale__actions">
-          <button class="btn btn--gold" id="fireBtn" type="button">Light up the sky</button>
-          <button class="btn btn--ghost" id="replayBtn" type="button">Watch again</button>
+          <button class="btn btn--gold" id="fireBtn" type="button"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5Z" fill="currentColor"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" fill="currentColor"/></svg><span class="btn__label">Light up the sky</span></button>
+          <button class="btn btn--ghost" id="replayBtn" type="button"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="btn__label">Watch again</span></button>
         </div>
       </div>
       <footer class="footer">Made with love, one frame at a time.</footer>
